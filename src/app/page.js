@@ -21,15 +21,12 @@ export default function HomePage() {
         setHasProfile(true);
       }
 
-      const saved = localStorage.getItem("designquest-progress");
+     const saved = localStorage.getItem("designquest-progress");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (typeof parsed.xp === "number") setXp(parsed.xp);
         if (Array.isArray(parsed.completed)) setCompleted(parsed.completed);
         if (Array.isArray(parsed.colorRewards)) setColorRewards(parsed.colorRewards);
-      } else if (savedProfile) {
-        // Optional starter XP only after a profile is created
-        setXp(100);
       }
     } catch (e) {
       console.error("Failed to parse saved progress", e);
