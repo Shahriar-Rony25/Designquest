@@ -6,10 +6,10 @@ import "./Profile.css";
 const AVATAR_CHOICES = ["🎨", "✦", "👑", "🚀", "🎭", "⚡"];
 
 const DEFAULT_PROFILE = {
-  name: "Shahriar Hossain Rony",
-  handle: "@techvivuu",
-  role: "Metropolitan University · Project 300",
-  bio: "Crafting gamified design systems, 3D visual layouts, and expressive posters inside DesignQuest.",
+  name: "",
+  handle: "",
+  role: "",
+  bio: "",
   avatar: "🎨",
 };
 
@@ -31,6 +31,7 @@ export default function Profile({
   const [draft, setDraft] = useState(DEFAULT_PROFILE);
   const [isEditing, setIsEditing] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const [hasSavedProfile, setHasSavedProfile] = useState(false); // <-- Add right here
 
   // Live XP & Completed Missions synced with page.js / localStorage
   const [localXp, setLocalXp] = useState(typeof propXp === "number" ? propXp : 0);
@@ -55,9 +56,12 @@ export default function Profile({
       const savedProfile = localStorage.getItem(profileStorageKey);
       if (savedProfile) {
         const parsed = JSON.parse(savedProfile);
-        const merged = { ...DEFAULT_PROFILE, ...parsed };
-        setProfile(merged);
-        setDraft(merged);
+        if (parsed && typeof parsed === "object" && parsed.name) {
+          const merged = { ...DEFAULT_PROFILE, ...parsed };
+          setProfile(merged);
+          setDraft(merged);
+          setHasSavedProfile(true); // <-- Add this line inside the if (parsed.name) check
+        }
       }
 
       if (typeof propXp !== "number" || !Array.isArray(propCompleted)) {
