@@ -4,10 +4,11 @@ import { useState, useEffect } from "react";
 import WorldMap from "@/components/WorldMap";
 
 export default function HomePage() {
-  const [xp, setXp] = useState(120);
+  const [xp, setXp] = useState(0);
   const [completed, setCompleted] = useState([]);
   const [colorRewards, setColorRewards] = useState([false, false, false]);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const [hasProfile, setHasProfile] = useState(false);
 
   const [heroTilt, setHeroTilt] = useState({ rx: 6, ry: -10 });
   const [activeLeftTool, setActiveLeftTool] = useState("marquee");
@@ -15,12 +16,20 @@ export default function HomePage() {
 
   useEffect(() => {
     try {
+      const savedProfile = localStorage.getItem("designquest-profile");
+      if (savedProfile) {
+        setHasProfile(true);
+      }
+
       const saved = localStorage.getItem("designquest-progress");
       if (saved) {
         const parsed = JSON.parse(saved);
         if (typeof parsed.xp === "number") setXp(parsed.xp);
         if (Array.isArray(parsed.completed)) setCompleted(parsed.completed);
         if (Array.isArray(parsed.colorRewards)) setColorRewards(parsed.colorRewards);
+      } else if (savedProfile) {
+        // Optional starter XP only after a profile is created
+        setXp(100);
       }
     } catch (e) {
       console.error("Failed to parse saved progress", e);
