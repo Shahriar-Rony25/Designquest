@@ -12,6 +12,7 @@ const DEFAULT_PROFILE = {
   bio: "",
   avatar: "🎨",
   avatarImage: "", // <-- 1. Add avatarImage here
+  bannerId: "obsidian-violet",
 };
 function resizeImageToDataUrl(file, maxSize = 200, quality = 0.82) {
   return new Promise((resolve, reject) => {
@@ -42,7 +43,33 @@ function resizeImageToDataUrl(file, maxSize = 200, quality = 0.82) {
     reader.readAsDataURL(file);
   });
 }
-
+const BANNER_PRESETS = [
+  {
+    id: "obsidian-violet",
+    label: "Obsidian Violet",
+    swatch: "linear-gradient(135deg, #1e1b4b 0%, #5b21b6 55%, #0f172a 100%)",
+  },
+  {
+    id: "cyber-magenta",
+    label: "Neon Studio",
+    swatch: "linear-gradient(135deg, #311042 0%, #9d174d 55%, #1e1b4b 100%)",
+  },
+  {
+    id: "cobalt-grid",
+    label: "Cobalt Signal",
+    swatch: "linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #312e81 100%)",
+  },
+  {
+    id: "sunset-poster",
+    label: "Poster Sunset",
+    swatch: "linear-gradient(135deg, #2e1065 0%, #c2410c 60%, #450a0a 100%)",
+  },
+  {
+    id: "emerald-synth",
+    label: "Emerald Synth",
+    swatch: "linear-gradient(135deg, #090d16 0%, #047857 60%, #1e1b4b 100%)",
+  },
+];
 function getCreatorRank(level) {
   if (level >= 6) return { title: "Studio Grandmaster", badge: "👑" };
   if (level >= 4) return { title: "Layout Architect", badge: "⚡" };
@@ -131,6 +158,10 @@ export default function Profile({
   const progressPercent = Math.min(100, (xp % 500) / 5);
   const xpIntoLevel = xp % 500;
   const rank = getCreatorRank(level);
+
+  const activeBannerId = hasSavedProfile
+    ? profile.bannerId || "obsidian-violet"
+    : draft.bannerId || "obsidian-violet";
 
   const startEditing = () => {
     setDraft(profile);
@@ -225,8 +256,7 @@ const handlePhotoUpload = async (e) => {
 
   return (
     <section className="dq-profile-section">
-      <div className="dq-profile-banner">
-        <div className="dq-profile-identity">
+        <div className="dq-profile-banner" data-banner={activeBannerId}>        <div className="dq-profile-identity">
           <div className="dq-avatar-3d" aria-hidden="true">
             {profile.avatarImage ? (
               <img
@@ -352,7 +382,30 @@ const handlePhotoUpload = async (e) => {
               ))}
             </div>
           </div>
-
+<div className="dq-banner-picker">
+            <span>Cover Banner</span>
+            <div className="dq-banner-grid">
+              {BANNER_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className={`dq-banner-choice ${
+                    draft.bannerId === preset.id ? "active" : ""
+                  }`}
+                  onClick={() =>
+                    setDraft((prev) => ({ ...prev, bannerId: preset.id }))
+                  }
+                >
+                  <span
+                    className="dq-banner-swatch"
+                    style={{ background: preset.swatch }}
+                    aria-hidden="true"
+                  />
+                  <span className="dq-banner-label">{preset.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="dq-edit-grid">
             <label className="dq-field">
               Display Name
