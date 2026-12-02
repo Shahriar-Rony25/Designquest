@@ -33,7 +33,7 @@ export default function Profile({
   const [hasLoaded, setHasLoaded] = useState(false);
 
   // Live XP & Completed Missions synced with page.js / localStorage
-  const [localXp, setLocalXp] = useState(typeof propXp === "number" ? propXp : 120);
+  const [localXp, setLocalXp] = useState(typeof propXp === "number" ? propXp : 0);
   const [localCompleted, setLocalCompleted] = useState(
     Array.isArray(propCompleted) ? propCompleted : []
   );
