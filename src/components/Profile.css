@@ -428,3 +428,45 @@
     transform: none;
   }
 }
+.dq-avatar-3d {
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dq-avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.dq-avatar-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.dq-avatar-preview {
+  flex-shrink: 0;
+}
+
+.dq-avatar-upload-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dq-upload-btn {
+  cursor: pointer;
+}
+
+.dq-photo-error {
+  width: 100%;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: #f87171;
+}

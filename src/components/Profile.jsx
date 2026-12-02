@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import "./Profile.css";
 
 const AVATAR_CHOICES = ["🎨", "✦", "👑", "🚀", "🎭", "⚡"];
@@ -11,7 +11,37 @@ const DEFAULT_PROFILE = {
   role: "",
   bio: "",
   avatar: "🎨",
+  avatarImage: "", // <-- 1. Add avatarImage here
 };
+function resizeImageToDataUrl(file, maxSize = 200, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Failed to read image file"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file"));
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = maxSize;
+        canvas.height = maxSize;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          reject(new Error("Canvas context unavailable"));
+          return;
+        }
+
+        const side = Math.min(img.width, img.height);
+        const sx = (img.width - side) / 2;
+        const sy = (img.height - side) / 2;
+
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function getCreatorRank(level) {
   if (level >= 6) return { title: "Studio Grandmaster", badge: "👑" };
@@ -32,7 +62,8 @@ export default function Profile({
   const [isEditing, setIsEditing] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [hasSavedProfile, setHasSavedProfile] = useState(false); // <-- Add right here
-
+  const fileInputRef = useRef(null);
+  const [photoError, setPhotoError] = useState("");
   // Live XP & Completed Missions synced with page.js / localStorage
   const [localXp, setLocalXp] = useState(typeof propXp === "number" ? propXp : 0);
   const [localCompleted, setLocalCompleted] = useState(
@@ -82,7 +113,7 @@ export default function Profile({
   }, [profileStorageKey, progressStorageKey, propXp, propCompleted]);
 
   useEffect(() => {
-    if (!hasLoaded) return;
+    if (!hasLoaded || !hasSavedProfile) return;
     try {
       localStorage.setItem(profileStorageKey, JSON.stringify(profile));
       window.dispatchEvent(
@@ -91,7 +122,7 @@ export default function Profile({
     } catch (err) {
       console.error("Failed to save profile state:", err);
     }
-  }, [profile, profileStorageKey, hasLoaded]);
+  }, [profile, profileStorageKey, hasLoaded, hasSavedProfile]);
 
   const xp = typeof propXp === "number" ? propXp : localXp;
   const completed = Array.isArray(propCompleted) ? propCompleted : localCompleted;
@@ -111,6 +142,37 @@ export default function Profile({
     setIsEditing(false);
   };
 
+const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      setPhotoError("Please select an image file (JPG, PNG, or WebP).");
+      return;
+    }
+
+    try {
+      setPhotoError("");
+      const dataUrl = await resizeImageToDataUrl(file, 200, 0.82);
+      setDraft((prev) => ({
+        ...prev,
+        avatarImage: dataUrl,
+      }));
+    } catch (err) {
+      console.error("Avatar upload failed:", err);
+      setPhotoError("Could not process that image. Please try another photo.");
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    setPhotoError("");
+    setDraft((prev) => ({
+      ...prev,
+      avatarImage: "",
+    }));
+  };
+
   const handleSaveProfile = (e) => {
     e.preventDefault();
     const cleaned = {
@@ -122,6 +184,7 @@ export default function Profile({
     };
     setProfile(cleaned);
     setDraft(cleaned);
+    setHasSavedProfile(true);
     setIsEditing(false);
   };
 
@@ -165,7 +228,15 @@ export default function Profile({
       <div className="dq-profile-banner">
         <div className="dq-profile-identity">
           <div className="dq-avatar-3d" aria-hidden="true">
-            <span>{profile.avatar}</span>
+            {profile.avatarImage ? (
+              <img
+                src={profile.avatarImage}
+                alt={profile.name ? `${profile.name}'s avatar` : "Creator avatar"}
+                className="dq-avatar-img"
+              />
+            ) : (
+              <span>{profile.avatar}</span>
+            )}
           </div>
 
           <div className="dq-identity-text">
@@ -224,7 +295,46 @@ export default function Profile({
             <h3>Customize Creator Card</h3>
             <small>Changes update your profile immediately or discard on Cancel.</small>
           </div>
+          <div className="dq-avatar-upload-row">
+            <div className="dq-avatar-3d dq-avatar-preview" aria-hidden="true">
+              {draft.avatarImage ? (
+                <img
+                  src={draft.avatarImage}
+                  alt="Preview avatar"
+                  className="dq-avatar-img"
+                />
+              ) : (
+                <span>{draft.avatar}</span>
+              )}
+            </div>
 
+            <div className="dq-avatar-upload-actions">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                onChange={handlePhotoUpload}
+                hidden
+              />
+              <button
+                type="button"
+                className="primary-btn dq-upload-btn"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Upload Photo
+              </button>
+              {draft.avatarImage && (
+                <button
+                  type="button"
+                  className="dq-cancel-btn"
+                  onClick={handleRemovePhoto}
+                >
+                  Remove Photo
+                </button>
+              )}
+              {photoError && <p className="dq-photo-error">{photoError}</p>}
+            </div>
+          </div>
           <div className="dq-avatar-picker">
             <span>Studio Emblem</span>
             <div className="dq-avatar-row">
